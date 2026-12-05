@@ -1,6 +1,6 @@
 {
   "name": "@ngc13009/opencode-notifier",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "OpenCode plugin that sends system notifications and plays sounds when permission is needed, generation completes, or errors occur",
   "author": "mohak34",
   "contributors": [

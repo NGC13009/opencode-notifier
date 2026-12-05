@@ -42,7 +42,7 @@ V2 already includes a notification plugin. To avoid duplicate built-in alerts, a
 }
 ```
 
-Keep any other entries in that list, with `"-opencode.notifications"` after matching enable entries such as `"*"` or `"opencode.*"`. A later enable entry can turn the built-in alerts back on. `plan_exit` remains a V1 event; V2 has no equivalent plan-ready signal, so that setting is inactive there. `client_connected` is best-effort: terminal startup for local alerts, server plugin startup for custom commands.
+Keep any other entries in that list, with `"-opencode.notifications"` after matching enable entries such as `"*"` or `"opencode.*"`. A later enable entry can turn the built-in alerts back on. On V2, `plan_exit` fires when a session using the Plan agent finishes a run; V1 keeps its plan-exit tool. `client_connected` is best-effort: terminal startup for local alerts, server plugin startup for custom commands.
 
 ## What it does
 
@@ -50,6 +50,7 @@ You'll get notified when:
 
 - OpenCode needs permission to run something
 - Your session finishes
+- A Plan-mode run finishes and is ready for review
 - An error happens
 - The question tool pops up
 
@@ -238,6 +239,8 @@ Control each event separately:
 ```
 
 `user_cancelled` fires when you press ESC to abort a session. It's silent by default so intentional cancellations don't trigger error alerts. Set `sound` or `notification` to `true` if you want confirmation when cancelling.
+
+`plan_exit` fires when the V1 plan-exit tool runs, or on V2 when a session using the Plan agent finishes a run. It uses the `plan_exit` message, sound, volume, and event settings.
 
 `session_started` fires when a new top-level session is created. `user_message` fires when a user message is submitted in a top-level session. `client_connected` is best-effort. On V1 it fires shortly after plugin initialization. On V2, terminal initialization triggers local alerts and server plugin initialization triggers the custom command; it does not track every client reconnection.
 
