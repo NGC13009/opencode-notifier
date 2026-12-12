@@ -32,10 +32,15 @@ test("missing state enables toasts and starts the counter at zero", () => {
 })
 
 test("saving one field keeps the other", () => {
-  saveState({ toastEnabled: false })
-  saveState({ turn: 7 })
+  expect(saveState({ toastEnabled: false })).toBe(true)
+  expect(saveState({ turn: 7 })).toBe(true)
   expect(loadState()).toEqual({ turn: 7, toastEnabled: false })
   expect(JSON.parse(readFileSync(statePath(), "utf-8"))).toEqual({ turn: 7, toastEnabled: false })
+})
+
+test("an unwritable state path reports failure", () => {
+  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = join(directory, "missing", "config.json")
+  expect(saveState({ toastEnabled: false })).toBe(false)
 })
 
 test("invalid state falls back to defaults", () => {

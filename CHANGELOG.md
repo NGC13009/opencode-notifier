@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-12
+
+### Fixed
+
+- Keep notifications and `/toast` working when the TUI renderer cannot be loaded: the button view is now loaded separately and skipped on failure, so delivery no longer depends on `@opentui/solid`.
+- Report an error instead of showing a switched state when the state file cannot be written.
+
 ## [1.4.2] - 2026-12-12
 
 ### Fixed

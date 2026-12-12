@@ -24,8 +24,9 @@ export function loadState(): NotifierState {
 }
 
 // Read-merge-write so a turn increment and a toggle from another process do not erase each other.
-// The rename is atomic, so a reader never sees a half-written file.
-export function saveState(patch: Partial<NotifierState>): void {
+// The rename is atomic, so a reader never sees a half-written file. Returns false when neither
+// write path works, so the caller can tell the user instead of pretending the switch changed.
+export function saveState(patch: Partial<NotifierState>): boolean {
   const path = getStatePath()
   const next = { ...loadState(), ...patch }
   const serialized = JSON.stringify(next)
@@ -33,11 +34,15 @@ export function saveState(patch: Partial<NotifierState>): void {
   try {
     writeFileSync(temp, serialized)
     renameSync(temp, path)
+    return true
   } catch {
     try { unlinkSync(temp) } catch {}
     try {
       writeFileSync(path, serialized)
-    } catch {}
+      return true
+    } catch {
+      return false
+    }
   }
 }
 

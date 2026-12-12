@@ -81,7 +81,7 @@ A few rules keep alerts from piling up:
 
 On OpenCode 2, the sidebar shows a small **Toast Notify** button, and the home footer shows a matching 🔔/🔕 indicator. Click the button, or run `/toast off`, to silence every channel: sound, popup, bell, and custom command. `/toast on` turns them back. Running `/toast` with no argument reports the current state; `/toast toggle` flips it.
 
-The choice is saved in `opencode-notifier-state.json` next to your config file, so it survives restarts and applies to OpenCode 1 on the same computer as well, which has no button or slash command but still honors the switch. The switch follows that state file, so a server on another machine keeps its own. To hide the button on OpenCode 2, set `toastButton.show` to `false`; `/toast` keeps working.
+The choice is saved in `opencode-notifier-state.json` next to your config file, so it survives restarts and applies to OpenCode 1 on the same computer as well, which has no button or slash command but still honors the switch. The switch follows that state file, so a server on another machine keeps its own. If the terminal cannot draw the button, `/toast` still works. To hide the button on OpenCode 2, set `toastButton.show` to `false`; `/toast` keeps working.
 
 ## Setup by platform
 

@@ -1,6 +1,6 @@
 {
   "name": "@ngc13009/opencode-notifier",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "OpenCode plugin that sends system notifications and plays sounds when permission is needed, generation completes, or errors occur",
   "author": "mohak34",
   "contributors": [
@@ -29,7 +29,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun build src/index.ts src/tui.ts --outdir dist --target node --external node-notifier --external @particle/dbus-next --external @opentui/solid --external solid-js && tsc --emitDeclarationOnly",
+    "clean": "bun -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "bun run clean && bun build src/index.ts src/tui.ts --outdir dist --target node --external node-notifier --external @particle/dbus-next --external @opentui/solid --external solid-js --splitting && tsc --emitDeclarationOnly",
     "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
     "test": "bun test"

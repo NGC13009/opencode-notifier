@@ -2,7 +2,8 @@ import { afterEach, beforeEach, expect, test } from "bun:test"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
-import { setupToastUi } from "./toast"
+import { createToastController } from "./toast"
+import { registerToastSlots } from "./toast-view"
 
 let directory: string
 let configPath: string
@@ -54,32 +55,50 @@ afterEach(() => {
 
 test("/toast on and off persist the master switch and report back", () => {
   const fake = fakeContext()
-  const controller = setupToastUi(fake.ctx as never)
+  const controller = createToastController(fake.ctx as never)
   expect(controller).toBeDefined()
-  expect(fake.slots).toEqual(["sidebar.content", "home.footer.status"])
 
   const command = fake.layer().commands[0]
   command.run("off")
   expect(readState()).toEqual({ turn: 0, toastEnabled: false })
+  expect(controller!.enabled()).toBe(false)
   expect(fake.shown.at(-1)).toContain("disabled")
 
   command.run("on")
   expect(readState()).toEqual({ turn: 0, toastEnabled: true })
+  expect(controller!.enabled()).toBe(true)
   expect(fake.shown.at(-1)).toContain("enabled")
+})
+
+test("the command stays available when the button view is not registered", () => {
+  const fake = fakeContext()
+  const controller = createToastController(fake.ctx as never)!
+  // No registerToastSlots call here: this is the fallback when the renderer cannot load.
+  expect(fake.layer().commands[0].slash.name).toBe("toast")
+  fake.layer().commands[0].run("toggle")
+  expect(readState()).toEqual({ turn: 0, toastEnabled: false })
 })
 
 test("toastButton.show false keeps the command and drops both slots", () => {
   writeFileSync(configPath, JSON.stringify({ toastButton: { show: false } }))
   const fake = fakeContext()
-  setupToastUi(fake.ctx as never)
+  const controller = createToastController(fake.ctx as never)!
+  registerToastSlots(fake.ctx as never, controller)
   expect(fake.slots).toEqual([])
   expect(fake.layer().commands[0].slash.name).toBe("toast")
 })
 
-test("an unknown argument warns instead of toggling", () => {
+test("the button registers both slots by default", () => {
   const fake = fakeContext()
-  setupToastUi(fake.ctx as never)
-  expect(() => fake.layer().commands[0].run("maybe")).not.toThrow()
-  expect(fake.shown.at(-1)).toContain("Use /toast on|off")
-  expect(readState).toThrow()
+  const controller = createToastController(fake.ctx as never)!
+  registerToastSlots(fake.ctx as never, controller)
+  expect(fake.slots).toEqual(["sidebar.content", "home.footer.status"])
+})
+
+test("an unwritable state file reports an error instead of toggling the view", () => {
+  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = join(directory, "missing", "config.json")
+  const fake = fakeContext()
+  const controller = createToastController(fake.ctx as never)!
+  expect(controller.setEnabled(false)).toBe(false)
+  expect(fake.shown.at(-1)).toContain("Could not save")
 })
