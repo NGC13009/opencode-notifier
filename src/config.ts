@@ -45,6 +45,14 @@ export interface WindowsConfig {
   scenario: WindowsScenario
 }
 
+export interface ToastButtonConfig {
+  show: boolean
+  // Shown while alerts are on, offering to turn them off. Split on newlines when rendered.
+  enabledText: string
+  // Shown while alerts are off, offering to turn them on.
+  disabledText: string
+}
+
 export interface MessageContext {
   sessionTitle?: string | null
   agentName?: string | null
@@ -75,6 +83,7 @@ export interface NotifierConfig {
   minDuration: number
   deferCompleteUntilChildrenIdle: boolean
   deferredCompleteTimeout: number
+  toastButton: ToastButtonConfig
   command: CommandConfig
   onClickCommand: Pick<CommandConfig, "enabled" | "path" | "args">
   events: {
@@ -160,6 +169,11 @@ const DEFAULT_CONFIG: NotifierConfig = {
   minDuration: 0,
   deferCompleteUntilChildrenIdle: false,
   deferredCompleteTimeout: 900_000,
+  toastButton: {
+    show: true,
+    enabledText: "Disable Toast Notify\n/toast off",
+    disabledText: "Enable Toast Notify\n/toast on",
+  },
   command: {
     enabled: false,
     path: "",
@@ -274,6 +288,17 @@ function parseVolume(value: unknown, defaultVolume: number): number {
   return value
 }
 
+function parseToastButton(value: unknown): ToastButtonConfig {
+  const button = value && typeof value === "object" ? value as Record<string, unknown> : {}
+  return {
+    show: typeof button.show === "boolean" ? button.show : DEFAULT_CONFIG.toastButton.show,
+    enabledText: typeof button.enabledText === "string" && button.enabledText.trim().length > 0
+      ? button.enabledText : DEFAULT_CONFIG.toastButton.enabledText,
+    disabledText: typeof button.disabledText === "string" && button.disabledText.trim().length > 0
+      ? button.disabledText : DEFAULT_CONFIG.toastButton.disabledText,
+  }
+}
+
 function parseCommandConfig(value: unknown): CommandConfig {
   const command = value && typeof value === "object" ? value as Record<string, unknown> : {}
   return {
@@ -351,6 +376,7 @@ export function loadConfig(): NotifierConfig {
       deferredCompleteTimeout: typeof userConfig.deferredCompleteTimeout === "number"
         && Number.isFinite(userConfig.deferredCompleteTimeout) && userConfig.deferredCompleteTimeout > 0
         ? Math.min(userConfig.deferredCompleteTimeout, 2_147_483_647) : DEFAULT_CONFIG.deferredCompleteTimeout,
+      toastButton: parseToastButton(userConfig.toastButton),
       command: parseCommandConfig(userConfig.command),
       onClickCommand: parseCommandConfig(userConfig.onClickCommand),
       events: {

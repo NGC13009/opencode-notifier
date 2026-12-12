@@ -2,6 +2,7 @@ import { basename } from "path"
 import { loadConfig } from "./config"
 import type { EventType, NotifierConfig } from "./config"
 import { claimDelivery } from "./claim"
+import { isToastEnabled } from "./state"
 import { deliversAny, extractAgentNameFromSessionTitle, handleEvent, shouldResolveSessionContextForEvent } from "./delivery"
 import { debugFocusState as debug } from "./focus"
 import { shouldSuppressPermissionAlert, prunePermissionAlertState } from "./permission-dedupe"
@@ -104,6 +105,12 @@ export function createNotifier(access: SessionAccess, directory: string, deliver
 
   async function notify(event: EventType, sessionID: string | null = null, { title, now = Date.now(), key, valid = () => true, commit }: NotifyOptions = {}) {
     if (disposed) return
+    // The master switch silences every channel on every host. A deferred alert still commits, so
+    // dropping it here does not leave its pending entry stuck.
+    if (!isToastEnabled()) {
+      if (valid()) commit?.()
+      return
+    }
     const current = config()
     // Do not count a server event that has no command to deliver.
     if (delivery === "command" && (!current.command.enabled || !current.command.path || !current.events[event].command)) return

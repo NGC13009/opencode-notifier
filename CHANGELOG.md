@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
+### Added
+
+- OpenCode 2 shows a **Toast Notify** sidebar button and a 🔔/🔕 home-footer status, and `/toast on|off` silences every alert from the TUI; the switch is saved in `opencode-notifier-state.json`, survives restarts, and OpenCode 1 honors it too. `toastButton.show`, `toastButton.enabledText` and `toastButton.disabledText` control the button.
+
+### Upgrade notes
+
+- The button is on by default. Set `toastButton.show` to `false` to keep the previous button-free TUI; `/toast` still works.
+
 ## [1.3.5] - 2026-12-12
 
 ### Changed

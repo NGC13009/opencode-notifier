@@ -1,0 +1,44 @@
+import { afterEach, beforeEach, expect, test } from "bun:test"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
+import { tmpdir } from "os"
+import { join } from "path"
+import { isToastEnabled, loadState, saveState } from "./state"
+
+let directory: string
+let configPath: string
+let previous: string | undefined
+
+function statePath() {
+  return join(directory, "opencode-notifier-state.json")
+}
+
+beforeEach(() => {
+  directory = mkdtempSync(join(tmpdir(), "notifier-state-test-"))
+  configPath = join(directory, "config.json")
+  writeFileSync(configPath, "{}")
+  previous = process.env.OPENCODE_NOTIFIER_CONFIG_PATH
+  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = configPath
+})
+
+afterEach(() => {
+  if (previous === undefined) delete process.env.OPENCODE_NOTIFIER_CONFIG_PATH
+  else process.env.OPENCODE_NOTIFIER_CONFIG_PATH = previous
+  rmSync(directory, { recursive: true, force: true })
+})
+
+test("missing state enables toasts and starts the counter at zero", () => {
+  expect(loadState()).toEqual({ turn: 0, toastEnabled: true })
+  expect(isToastEnabled()).toBe(true)
+})
+
+test("saving one field keeps the other", () => {
+  saveState({ toastEnabled: false })
+  saveState({ turn: 7 })
+  expect(loadState()).toEqual({ turn: 7, toastEnabled: false })
+  expect(JSON.parse(readFileSync(statePath(), "utf-8"))).toEqual({ turn: 7, toastEnabled: false })
+})
+
+test("invalid state falls back to defaults", () => {
+  writeFileSync(statePath(), "not json")
+  expect(loadState()).toEqual({ turn: 0, toastEnabled: true })
+})

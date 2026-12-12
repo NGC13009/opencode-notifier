@@ -3,6 +3,7 @@ import { captureStartupWindowId } from "./focus"
 import { disposeLinuxNotifications } from "./notify"
 import { createV2Notifier } from "./v2"
 import { createTerminalClients } from "./terminal-clients"
+import { setupToastUi, type ToastController } from "./toast"
 
 const setup: Plugin.Definition["setup"] = async (ctx) => {
   let location = ctx.location ?? ctx.data.location.default()
@@ -33,6 +34,8 @@ const setup: Plugin.Definition["setup"] = async (ctx) => {
   }
   let notifier = createV2Notifier(ctx.client, location, "terminal", hooks)
   let disposed = false
+  let toastUi: ToastController | undefined
+  try { toastUi = setupToastUi(ctx) } catch {}
   const stop = ctx.data.listen(({ details }) => {
     if (disposed) return
     void clients.refresh()
@@ -47,6 +50,7 @@ const setup: Plugin.Definition["setup"] = async (ctx) => {
   void notifier.connected().catch(() => undefined)
   return () => {
     disposed = true
+    toastUi?.dispose()
     clients.dispose()
     disposeLinuxNotifications()
     stop()

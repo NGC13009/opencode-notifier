@@ -1,0 +1,46 @@
+import { readFileSync, renameSync, unlinkSync, writeFileSync } from "fs"
+import { getStatePath } from "./config"
+
+// Runtime state shared by every host and process through a small JSON file next to the config.
+// `toastEnabled` is the master switch behind the TUI button and `/toast on|off`; `turn` is the
+// alert counter used by `{turn}`.
+export interface NotifierState {
+  turn: number
+  toastEnabled: boolean
+}
+
+const DEFAULT_STATE: NotifierState = { turn: 0, toastEnabled: true }
+
+export function loadState(): NotifierState {
+  try {
+    const raw = JSON.parse(readFileSync(getStatePath(), "utf-8"))
+    return {
+      turn: typeof raw.turn === "number" && Number.isFinite(raw.turn) && raw.turn >= 0 ? raw.turn : DEFAULT_STATE.turn,
+      toastEnabled: typeof raw.toastEnabled === "boolean" ? raw.toastEnabled : DEFAULT_STATE.toastEnabled,
+    }
+  } catch {
+    return { ...DEFAULT_STATE }
+  }
+}
+
+// Read-merge-write so a turn increment and a toggle from another process do not erase each other.
+// The rename is atomic, so a reader never sees a half-written file.
+export function saveState(patch: Partial<NotifierState>): void {
+  const path = getStatePath()
+  const next = { ...loadState(), ...patch }
+  const serialized = JSON.stringify(next)
+  const temp = `${path}.${process.pid}.tmp`
+  try {
+    writeFileSync(temp, serialized)
+    renameSync(temp, path)
+  } catch {
+    try { unlinkSync(temp) } catch {}
+    try {
+      writeFileSync(path, serialized)
+    } catch {}
+  }
+}
+
+export function isToastEnabled(): boolean {
+  return loadState().toastEnabled
+}

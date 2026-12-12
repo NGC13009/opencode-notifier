@@ -47,13 +47,19 @@ An event is delivered on a channel only if every check passes. The numbering gro
 6. Focus: with `suppressWhenFocused`, skip when the OpenCode terminal (and its pane, under tmux, WezTerm or Zellij) is in front. `true` skips every channel; a list of channels skips only those. Unknown focus means not focused. On Linux over SSH (`SSH_CONNECTION` or `SSH_TTY` set, or a tmux session last attached from SSH) with no captured desktop window, tmux and Zellij pane state is not focus evidence.
 7. Sound: at most one sound per second across all events.
 
+## Runtime master switch
+
+`toastEnabled` in `opencode-notifier-state.json` (next to the config) turns every channel off at once on the hosts that share that state file. It is read on each event and written by the OpenCode 2 button and `/toast on|off`; a missing or invalid field means on. While it is off, no channel delivers, including `command`, and nothing is claimed. A held `complete` alert is dropped when the switch turns off rather than left pending.
+
+On OpenCode 2 the TUI adds a sidebar button and a home-footer 🔔/🔕 indicator, both driven by `toastButton.show` (default true) and the `toastButton.enabledText` / `disabledText` strings, split on newlines. The `/toast` slash command and its command-palette entry exist even when the button is hidden. Clicking the button and running the command share one state store, and both write the state file immediately. OpenCode 1 has no button or slash command but honors the same file. Unlike most options, the button is visible when the option is unset; set `toastButton.show: false` to get the previous TUI.
+
 ## Guarantees
 
 - No hook throws into or blocks the host. Failures are swallowed, and logged when `OPENCODE_NOTIFIER_DEBUG=1`.
 - Focus detection fails open. On KDE, a valid `OPENCODE_NOTIFIER_WINDOW_ID` overrides the captured host window for both suppression and jump-back; numeric IDs and braced KWin UUIDs are accepted. Capture first resolves terminal/editor ancestors to their window, using the foreground window only to disambiguate multiple windows belonging to that host. Without host ancestry, focused-startup capture supports embedded launchers, rejecting a foreground app that conflicts with a known `TERM_PROGRAM`. Unknown or ambiguous targets keep notifications enabled and have no jump action. Capture does not modify the process environment, and failed activation never selects another terminal. V2 jump-back selects the event's session in the delivering terminal's UI before activating its host window. V1 activates the host window only.
 - On WSL in Windows Terminal (`WT_SESSION` set), capture the foreground Windows Terminal window at startup, or the sole terminal window if unambiguous. Suppress only while the captured window and process still exist and that window is foreground, subject to existing pane checks. Never recapture at event time or use Windows focus for an SSH client. Unknown targets and failed queries deliver alerts. Queries are asynchronous and bounded to five seconds. This is window-level detection; Windows Terminal tabs are not distinguished. V1 and V2 terminal delivery share this check; V2 server commands remain independent of focus.
 - A missing or invalid config file means defaults. With `OPENCODE_NOTIFIER_DEBUG=1`, an invalid file logs why it was ignored. Config path: `OPENCODE_NOTIFIER_CONFIG_PATH`, else `~/.config/opencode/opencode-notifier.json`.
-- Unset new options reproduce the previous release's behavior.
+- Unset new options reproduce the previous release's behavior, except where a section above says otherwise (the `toastButton` default is visible).
 - A volume of `0` skips playback on every platform.
 
 ## Linux notification actions
