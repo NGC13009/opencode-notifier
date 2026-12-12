@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-12
+
+### Changed
+
+- Brings upstream 1.3.0 to 1.3.4 into the fork's release line: WSL focus detection, `plan_exit` sounds and `minDuration`, OpenCode 2 event-claim fixes, tmux-over-SSH focus, and the removed `interrupted` setting.
+
+### Upgrade notes
+
+- The fork keeps its package name `@ngc13009/opencode-notifier`; config keys, defaults and behavior now match upstream 1.3.4.
+- The upstream releases between `1.2.2` and this one were published only under `@mohak34/opencode-notifier`. They are listed below for reference, followed by the fork's earlier releases.
+
 ## [1.3.4] - 2026-12-09
 
 ### Fixed
