@@ -5,7 +5,7 @@ import { join } from "path"
 import { createNotifier } from "./notifier"
 import { loadState } from "./state"
 
-const directory = mkdtempSync(join(tmpdir(), "notifier-toast-test-"))
+const directory = mkdtempSync(join(tmpdir(), "notifier-notify-switch-test-"))
 const configPath = join(directory, "config.json")
 const statePath = join(directory, "opencode-notifier-state.json")
 let previous: string | undefined
@@ -19,7 +19,7 @@ beforeEach(() => {
   writeFileSync(configPath, JSON.stringify({
     sound: false, bell: false, suppressWhenFocused: false, notificationSystem: "ghostty",
     events: { session_started: false, client_connected: false },
-    messages: { complete: "TOAST_GATE_DONE" },
+    messages: { complete: "NOTIFY_GATE_DONE" },
   }))
   writes = []
   previousWrite = process.stdout.write
@@ -46,14 +46,14 @@ afterEach(() => {
 afterAll(() => rmSync(directory, { recursive: true, force: true }))
 
 test("the master switch silences every channel", async () => {
-  writeFileSync(statePath, JSON.stringify({ turn: 0, toastEnabled: false }))
+  writeFileSync(statePath, JSON.stringify({ turn: 0, notifyEnabled: false }))
   await notifier.notify("complete")
-  expect(writes.filter(value => value.includes("TOAST_GATE_DONE"))).toHaveLength(0)
+  expect(writes.filter(value => value.includes("NOTIFY_GATE_DONE"))).toHaveLength(0)
   // A silenced event never reaches handleEvent, so no channel runs and the turn counter stays put.
   expect(loadState().turn).toBe(0)
 
-  writeFileSync(statePath, JSON.stringify({ turn: 0, toastEnabled: true }))
+  writeFileSync(statePath, JSON.stringify({ turn: 0, notifyEnabled: true }))
   await notifier.notify("complete")
-  expect(writes.filter(value => value.includes("TOAST_GATE_DONE"))).toHaveLength(1)
+  expect(writes.filter(value => value.includes("NOTIFY_GATE_DONE"))).toHaveLength(1)
   expect(loadState().turn).toBeGreaterThan(0)
 })

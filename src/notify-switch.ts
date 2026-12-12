@@ -1,12 +1,11 @@
 import type { Plugin } from "@opencode/plugin/tui"
-import { loadConfig } from "./config"
-import { isToastEnabled, saveState } from "./state"
+import { isNotifyEnabled, saveState } from "./state"
 
 // How often the TUI re-reads the state file so edits from another window or from a text editor
 // update the button. Polling also survives the atomic rename `saveState` uses.
-export const TOAST_STATE_POLL_MS = 2000
+export const NOTIFY_STATE_POLL_MS = 2000
 
-export interface ToastController {
+export interface NotifySwitchController {
   // Reactive store for the button view; undefined when the host has no storage.
   readonly store: { enabled: boolean } | undefined
   enabled(): boolean
@@ -17,15 +16,15 @@ export interface ToastController {
 // The command and the button share one store and one state write. The notifier reads the state
 // file on every event, so both stay in sync without a callback. No JSX here: the slash command
 // must keep working when the TUI renderer cannot be loaded.
-export function createToastController(ctx: Plugin.Context): ToastController | undefined {
+export function createNotifySwitchController(ctx: Plugin.Context): NotifySwitchController | undefined {
   const { keymap, storage, ui } = ctx
   if (!keymap?.layer) return undefined
 
-  const memory = storage?.memory?.<{ enabled: boolean }>("toast", { initial: { enabled: isToastEnabled() } })
+  const memory = storage?.memory?.<{ enabled: boolean }>("notify", { initial: { enabled: isNotifyEnabled() } })
   const store = memory?.[0]
   const update = memory?.[1]
 
-  const enabled = () => store ? store.enabled : isToastEnabled()
+  const enabled = () => store ? store.enabled : isNotifyEnabled()
 
   const notify = (message: string, variant: "info" | "success" | "warning" | "error") => {
     try { ui?.toast?.show({ title: "OpenCode Notifier", message, variant }) } catch {}
@@ -34,14 +33,14 @@ export function createToastController(ctx: Plugin.Context): ToastController | un
   const refresh = () => {
     try {
       if (!store) return
-      const next = isToastEnabled()
+      const next = isNotifyEnabled()
       if (store.enabled === next) return
       update?.(draft => { draft.enabled = next })
     } catch {}
   }
 
   const setEnabled = (value: boolean) => {
-    if (!saveState({ toastEnabled: value })) {
+    if (!saveState({ notifyEnabled: value })) {
       notify("Could not save the switch. Check the state file path.", "error")
       return false
     }
@@ -53,13 +52,13 @@ export function createToastController(ctx: Plugin.Context): ToastController | un
   keymap.layer(() => ({
     mode: "global",
     commands: [{
-      id: "opencode-notifier.toast",
+      id: "opencode-notifier.notify",
       title: "Notifier On/Off",
-      description: "Enable or disable every alert: /toast on|off",
+      description: "Enable or disable every alert: /notify on|off",
       group: "OpenCode Notifier",
       palette: true,
       suggested: true,
-      slash: { name: "toast", arguments: true },
+      slash: { name: "notify", arguments: true },
       run: (input) => {
         const action = (input ?? "").trim().toLowerCase()
         if (action === "on" || action === "开启") setEnabled(true)
@@ -68,14 +67,14 @@ export function createToastController(ctx: Plugin.Context): ToastController | un
         else if (action === "" || action === "status" || action === "状态") {
           notify(enabled() ? "Notifications are on." : "Notifications are off.", "info")
         } else {
-          notify(`Unknown argument: ${action}. Use /toast on|off.`, "warning")
+          notify(`Unknown argument: ${action}. Use /notify on|off.`, "warning")
         }
       },
     }],
   }))
 
   // Another TUI or a manual edit changes the file behind our back; keep the button in step.
-  const poll = store ? setInterval(refresh, TOAST_STATE_POLL_MS) : undefined
+  const poll = store ? setInterval(refresh, NOTIFY_STATE_POLL_MS) : undefined
   poll?.unref?.()
 
   return {

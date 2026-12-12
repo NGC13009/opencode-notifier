@@ -2,7 +2,7 @@ import { basename } from "path"
 import { loadConfig } from "./config"
 import type { EventType, NotifierConfig } from "./config"
 import { claimDelivery } from "./claim"
-import { isToastEnabled } from "./state"
+import { isNotifyEnabled } from "./state"
 import { deliversAny, extractAgentNameFromSessionTitle, handleEvent, shouldResolveSessionContextForEvent } from "./delivery"
 import { debugFocusState as debug } from "./focus"
 import { shouldSuppressPermissionAlert, prunePermissionAlertState } from "./permission-dedupe"
@@ -107,7 +107,7 @@ export function createNotifier(access: SessionAccess, directory: string, deliver
     if (disposed) return
     // The master switch silences every channel on every host. A deferred alert still commits, so
     // dropping it here does not leave its pending entry stuck.
-    if (!isToastEnabled()) {
+    if (!isNotifyEnabled()) {
       if (valid()) commit?.()
       return
     }

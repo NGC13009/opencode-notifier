@@ -10,7 +10,7 @@ mock.module("@opentui/solid/jsx-runtime", () => ({
   jsxs: (type: unknown, props: unknown) => ({ type, props }),
 }))
 
-const { registerToastSlots } = await import("./toast-view")
+const { registerNotifySlots } = await import("./notify-switch-view")
 
 let directory: string
 let previous: string | undefined
@@ -36,7 +36,7 @@ const controller = {
 }
 
 beforeEach(() => {
-  directory = mkdtempSync(join(tmpdir(), "notifier-toast-view-test-"))
+  directory = mkdtempSync(join(tmpdir(), "notifier-notify-view-test-"))
   previous = process.env.OPENCODE_NOTIFIER_CONFIG_PATH
   process.env.OPENCODE_NOTIFIER_CONFIG_PATH = join(directory, "config.json")
   writeFileSync(join(directory, "config.json"), "{}")
@@ -50,7 +50,7 @@ afterEach(() => {
 
 test("a missing host theme falls back to plain text instead of throwing", () => {
   const fake = fakeContext()
-  registerToastSlots(fake.ctx as never, controller)
+  registerNotifySlots(fake.ctx as never, controller)
 
   const rendered = fake.claims.map(claim => claim.render())
   expect(rendered).toHaveLength(2)

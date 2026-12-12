@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- The TUI switch command is now `/notify on|off` instead of `/toast on|off`; the old command is gone.
+- The state file's master switch is now `notifyEnabled`, and the button options are now under `notifyButton`; the old `toastEnabled` and `toastButton` names are gone.
+
 ## [1.4.4] - 2026-12-12
 
 ### Changed

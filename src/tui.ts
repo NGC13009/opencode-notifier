@@ -3,7 +3,7 @@ import { captureStartupWindowId } from "./focus"
 import { disposeLinuxNotifications } from "./notify"
 import { createV2Notifier } from "./v2"
 import { createTerminalClients } from "./terminal-clients"
-import { createToastController, type ToastController } from "./toast"
+import { createNotifySwitchController, type NotifySwitchController } from "./notify-switch"
 
 const setup: Plugin.Definition["setup"] = async (ctx) => {
   let location = ctx.location ?? ctx.data.location.default()
@@ -34,15 +34,15 @@ const setup: Plugin.Definition["setup"] = async (ctx) => {
   }
   let notifier = createV2Notifier(ctx.client, location, "terminal", hooks)
   let disposed = false
-  let toast: ToastController | undefined
-  let disposeToastSlots: (() => void) | undefined
+  let notifySwitch: NotifySwitchController | undefined
+  let disposeNotifySlots: (() => void) | undefined
   try {
-    toast = createToastController(ctx)
-    if (toast) {
-      // The button needs the TUI renderer. Keep delivery and `/toast` working if it cannot load.
+    notifySwitch = createNotifySwitchController(ctx)
+    if (notifySwitch) {
+      // The button needs the TUI renderer. Keep delivery and `/notify` working if it cannot load.
       try {
-        const { registerToastSlots } = await import("./toast-view")
-        disposeToastSlots = registerToastSlots(ctx, toast)
+        const { registerNotifySlots } = await import("./notify-switch-view")
+        disposeNotifySlots = registerNotifySlots(ctx, notifySwitch)
       } catch {}
     }
   } catch {}
@@ -60,8 +60,8 @@ const setup: Plugin.Definition["setup"] = async (ctx) => {
   void notifier.connected().catch(() => undefined)
   return () => {
     disposed = true
-    disposeToastSlots?.()
-    toast?.dispose()
+    disposeNotifySlots?.()
+    notifySwitch?.dispose()
     clients.dispose()
     disposeLinuxNotifications()
     stop()

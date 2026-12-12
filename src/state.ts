@@ -3,21 +3,21 @@ import { dirname } from "path"
 import { getStatePath } from "./config"
 
 // Runtime state shared by every host and process through a small JSON file next to the config.
-// `toastEnabled` is the master switch behind the TUI button and `/toast on|off`; `turn` is the
+// `notifyEnabled` is the master switch behind the TUI button and `/notify on|off`; `turn` is the
 // alert counter used by `{turn}`.
 export interface NotifierState {
   turn: number
-  toastEnabled: boolean
+  notifyEnabled: boolean
 }
 
-const DEFAULT_STATE: NotifierState = { turn: 0, toastEnabled: true }
+const DEFAULT_STATE: NotifierState = { turn: 0, notifyEnabled: true }
 
 export function loadState(): NotifierState {
   try {
     const raw = JSON.parse(readFileSync(getStatePath(), "utf-8"))
     return {
       turn: typeof raw.turn === "number" && Number.isFinite(raw.turn) && raw.turn >= 0 ? raw.turn : DEFAULT_STATE.turn,
-      toastEnabled: typeof raw.toastEnabled === "boolean" ? raw.toastEnabled : DEFAULT_STATE.toastEnabled,
+      notifyEnabled: typeof raw.notifyEnabled === "boolean" ? raw.notifyEnabled : DEFAULT_STATE.notifyEnabled,
     }
   } catch {
     return { ...DEFAULT_STATE }
@@ -48,6 +48,6 @@ export function saveState(patch: Partial<NotifierState>): boolean {
   }
 }
 
-export function isToastEnabled(): boolean {
-  return loadState().toastEnabled
+export function isNotifyEnabled(): boolean {
+  return loadState().notifyEnabled
 }

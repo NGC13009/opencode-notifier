@@ -45,7 +45,7 @@ export interface WindowsConfig {
   scenario: WindowsScenario
 }
 
-export interface ToastButtonConfig {
+export interface NotifyButtonConfig {
   show: boolean
   // Shown while alerts are on, offering to turn them off. Split on newlines when rendered.
   enabledText: string
@@ -83,7 +83,7 @@ export interface NotifierConfig {
   minDuration: number
   deferCompleteUntilChildrenIdle: boolean
   deferredCompleteTimeout: number
-  toastButton: ToastButtonConfig
+  notifyButton: NotifyButtonConfig
   command: CommandConfig
   onClickCommand: Pick<CommandConfig, "enabled" | "path" | "args">
   events: {
@@ -169,10 +169,10 @@ const DEFAULT_CONFIG: NotifierConfig = {
   minDuration: 0,
   deferCompleteUntilChildrenIdle: false,
   deferredCompleteTimeout: 900_000,
-  toastButton: {
+  notifyButton: {
     show: true,
-    enabledText: "Notifier: ON\nClick to toggle · /toast off",
-    disabledText: "Notifier: OFF\nClick to toggle · /toast on",
+    enabledText: "Notifier: ON\nClick to toggle · /notify off",
+    disabledText: "Notifier: OFF\nClick to toggle · /notify on",
   },
   command: {
     enabled: false,
@@ -288,14 +288,14 @@ function parseVolume(value: unknown, defaultVolume: number): number {
   return value
 }
 
-function parseToastButton(value: unknown): ToastButtonConfig {
+function parseNotifyButton(value: unknown): NotifyButtonConfig {
   const button = value && typeof value === "object" ? value as Record<string, unknown> : {}
   return {
-    show: typeof button.show === "boolean" ? button.show : DEFAULT_CONFIG.toastButton.show,
+    show: typeof button.show === "boolean" ? button.show : DEFAULT_CONFIG.notifyButton.show,
     enabledText: typeof button.enabledText === "string" && button.enabledText.trim().length > 0
-      ? button.enabledText : DEFAULT_CONFIG.toastButton.enabledText,
+      ? button.enabledText : DEFAULT_CONFIG.notifyButton.enabledText,
     disabledText: typeof button.disabledText === "string" && button.disabledText.trim().length > 0
-      ? button.disabledText : DEFAULT_CONFIG.toastButton.disabledText,
+      ? button.disabledText : DEFAULT_CONFIG.notifyButton.disabledText,
   }
 }
 
@@ -376,7 +376,7 @@ export function loadConfig(): NotifierConfig {
       deferredCompleteTimeout: typeof userConfig.deferredCompleteTimeout === "number"
         && Number.isFinite(userConfig.deferredCompleteTimeout) && userConfig.deferredCompleteTimeout > 0
         ? Math.min(userConfig.deferredCompleteTimeout, 2_147_483_647) : DEFAULT_CONFIG.deferredCompleteTimeout,
-      toastButton: parseToastButton(userConfig.toastButton),
+      notifyButton: parseNotifyButton(userConfig.notifyButton),
       command: parseCommandConfig(userConfig.command),
       onClickCommand: parseCommandConfig(userConfig.onClickCommand),
       events: {

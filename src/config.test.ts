@@ -57,18 +57,18 @@ describe("Config", () => {
     expect(config.notificationSystem).toBe("osascript")
   })
 
-  test("toast button shows by default and accepts custom text", async () => {
+  test("notify button shows by default and accepts custom text", async () => {
     const { loadConfig } = await import("./config")
-    expect(loadConfig().toastButton).toEqual({
+    expect(loadConfig().notifyButton).toEqual({
       show: true,
-      enabledText: "Notifier: ON\nClick to toggle · /toast off",
-      disabledText: "Notifier: OFF\nClick to toggle · /toast on",
+      enabledText: "Notifier: ON\nClick to toggle · /notify off",
+      disabledText: "Notifier: OFF\nClick to toggle · /notify on",
     })
 
     writeFileSync(testConfigPath, JSON.stringify({
-      toastButton: { show: false, enabledText: "Turn off", disabledText: "Turn on" },
+      notifyButton: { show: false, enabledText: "Turn off", disabledText: "Turn on" },
     }))
-    expect(loadConfig().toastButton).toEqual({ show: false, enabledText: "Turn off", disabledText: "Turn on" })
+    expect(loadConfig().notifyButton).toEqual({ show: false, enabledText: "Turn off", disabledText: "Turn on" })
   })
 
   test("click commands default off and validate executable arguments", async () => {
