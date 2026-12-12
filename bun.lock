@@ -5,6 +5,7 @@
     "": {
       "name": "@ngc13009/opencode-notifier",
       "dependencies": {
+        "@ngc13009/opencode-notifier": "C:/Users/ngc13/Desktop/opencode-notifier/.temp/ngc13009-opencode-notifier-1.4.1.tgz",
         "@particle/dbus-next": "0.11.4",
         "is-wsl": "^3.1.0",
         "node-notifier": "^10.0.1",
@@ -27,17 +28,11 @@
         "@opencode-ai/plugin": ">=1.17.0 <2",
         "@opencode/client": ">=2.0.18 <3",
         "@opencode/plugin": ">=2.0.18 <3",
-        "@opentui/core": ">=0.5.12",
-        "@opentui/solid": ">=0.5.12",
-        "solid-js": ">=1.9.0",
       },
       "optionalPeers": [
         "@opencode-ai/plugin",
         "@opencode/client",
         "@opencode/plugin",
-        "@opentui/core",
-        "@opentui/solid",
-        "solid-js",
       ],
     },
   },
@@ -177,6 +172,8 @@
     "@msgpackr-extract/msgpackr-extract-linux-x64": ["@msgpackr-extract/msgpackr-extract-linux-x64@3.0.4", "", { "os": "linux", "cpu": "x64" }, "sha512-8TNXMEjJc3QEy7R/x1INhgiU+XakDAFUzBhaz7+Rbrs8NH5UQeHQxxmzsSBJGyV6I1jW79undiQm8tOI+D+8FQ=="],
 
     "@msgpackr-extract/msgpackr-extract-win32-x64": ["@msgpackr-extract/msgpackr-extract-win32-x64@3.0.4", "", { "os": "win32", "cpu": "x64" }, "sha512-CmCXPQrkbwExx3j946/PtHWHbYJiCRBRDl4BlkRQcJB/YOwQxJRTpoo7aTsortjgoJ1x7opzTSxn7C+ASSLVjQ=="],
+
+    "@ngc13009/opencode-notifier": ["@ngc13009/opencode-notifier@C:/Users/ngc13/Desktop/opencode-notifier/.temp/ngc13009-opencode-notifier-1.4.1.tgz", { "dependencies": { "@particle/dbus-next": "0.11.4", "is-wsl": "^3.1.0", "node-notifier": "^10.0.1" }, "optionalDependencies": { "@opentui/solid": "^0.9.17", "solid-js": "^1.9.16" }, "peerDependencies": { "@opencode-ai/plugin": ">=1.17.0 <2", "@opencode/client": ">=2.0.18 <3", "@opencode/plugin": ">=2.0.18 <3" }, "optionalPeers": ["@opencode-ai/plugin", "@opencode/client", "@opencode/plugin"] }, "sha512-pe4MRncb4Y9jMQWlA8msh/dmByqOj2TN+SzAEu2e5zSjVaHz656Wr6ysodujlpB4lcwPuntITRY/3s5bGmiiVQ=="],
 
     "@nornagon/put": ["@nornagon/put@0.0.8", "", {}, "sha512-ugvXJjwF5ldtUpa7D95kruNJ41yFQDEKyF5CW4TgKJnh+W/zmlBzXXeKTyqIgwMFrkePN2JqOBqcF0M0oOunow=="],
 

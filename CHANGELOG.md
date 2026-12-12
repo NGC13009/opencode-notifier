@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-12
+
+### Fixed
+
+- OpenCode 2 can install and update the plugin again: it no longer declares optional peer ranges on `@opentui/core` and `@opentui/solid`, which conflicted with the `@opentui/core` the host resolves for `@opencode-ai/plugin`. The TUI renderer stays in `optionalDependencies`, so the button still works.
+
 ## [1.4.0] - 2026-12-12
 
 ### Added
