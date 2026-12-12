@@ -79,9 +79,9 @@ A few rules keep alerts from piling up:
 
 ## Turn alerts on and off
 
-On OpenCode 2, the sidebar shows a small **Toast Notify** button, and the home footer shows a matching 🔔/🔕 indicator. Click the button, or run `/toast off`, to silence every channel: sound, popup, bell, and custom command. `/toast on` turns them back. Running `/toast` with no argument reports the current state; `/toast toggle` flips it.
+On OpenCode 2, the sidebar shows a small **Notifier: ON/OFF** button, and the home footer shows a matching 🔔/🔕 indicator. Click the button, or run `/toast off`, to silence every channel: sound, popup, bell, and custom command. `/toast on` turns them back. Running `/toast` with no argument reports the current state; `/toast toggle` flips it.
 
-The choice is saved in `opencode-notifier-state.json` next to your config file, so it survives restarts and applies to OpenCode 1 on the same computer as well, which has no button or slash command but still honors the switch. The switch follows that state file, so a server on another machine keeps its own. If the terminal cannot draw the button, `/toast` still works. To hide the button on OpenCode 2, set `toastButton.show` to `false`; `/toast` keeps working.
+The choice is saved in `opencode-notifier-state.json` next to your config file, so it survives restarts and applies to OpenCode 1 on the same computer as well, which has no button or slash command but still honors the switch. The switch follows that state file, so a server on another machine keeps its own; another TUI window or a manual edit of the file updates the button within two seconds. The state file's directory is created when missing. If the terminal cannot draw the button, `/toast` still works. To hide the button on OpenCode 2, set `toastButton.show` to `false`; `/toast` keeps working.
 
 ## Setup by platform
 
@@ -154,8 +154,8 @@ This example shows every setting with its default value. Per-event channel switc
   "deferredCompleteTimeout": 900000,
   "toastButton": {
     "show": true,
-    "enabledText": "Disable Toast Notify\n/toast off",
-    "disabledText": "Enable Toast Notify\n/toast on"
+    "enabledText": "Notifier: ON\nClick to toggle · /toast off",
+    "disabledText": "Notifier: OFF\nClick to toggle · /toast on"
   },
   "command": {
     "enabled": false,
@@ -229,8 +229,8 @@ This example shows every setting with its default value. Per-event channel switc
   "deferCompleteUntilChildrenIdle": false,
   "toastButton": {
     "show": true,
-    "enabledText": "Disable Toast Notify\n/toast off",
-    "disabledText": "Enable Toast Notify\n/toast on"
+    "enabledText": "Notifier: ON\nClick to toggle · /toast off",
+    "disabledText": "Notifier: OFF\nClick to toggle · /toast on"
   }
 }
 ```
@@ -253,9 +253,9 @@ This example shows every setting with its default value. Per-event channel switc
 - `minDuration` - Skip `complete`, `subagent_complete` and `plan_exit` alerts that come less than this many seconds after the last user message in that session (for a subagent, its task prompt) (default: 0, never skip). See [Minimum duration threshold](#minimum-duration-threshold)
 - `deferCompleteUntilChildrenIdle` - Hold the `complete` alert while the session's subagents are still running, so you get one alert after the final answer instead of one each time it waits (default: false). See [Completion with child sessions](#completion-with-child-sessions)
 - `deferredCompleteTimeout` - Longest wait for subagents, in milliseconds, before a held `complete` alert is dropped (default: 900000, 15 minutes)
-- `toastButton.show` - OpenCode 2 only: show the **Toast Notify** button in the sidebar and the 🔔/🔕 status in the home footer (default: true). `/toast on|off` works either way. See [Turn alerts on and off](#turn-alerts-on-and-off)
-- `toastButton.enabledText` - Text shown on the button while alerts are on, split on newlines (default: `"Disable Toast Notify\n/toast off"`)
-- `toastButton.disabledText` - Text shown on the button while alerts are off, split on newlines (default: `"Enable Toast Notify\n/toast on"`)
+- `toastButton.show` - OpenCode 2 only: show the **Notifier: ON/OFF** button in the sidebar and the 🔔/🔕 status in the home footer (default: true). `/toast on|off` works either way. See [Turn alerts on and off](#turn-alerts-on-and-off)
+- `toastButton.enabledText` - Text shown on the button while alerts are on, split on newlines (default: `"Notifier: ON\nClick to toggle · /toast off"`)
+- `toastButton.disabledText` - Text shown on the button while alerts are off, split on newlines (default: `"Notifier: OFF\nClick to toggle · /toast on"`)
 - `command` - Run your own program on each event (default: off). See [Custom commands](#custom-commands)
 - `onClickCommand` - Run your own program when you click a popup (default: off). See [Run a command when clicking a notification](#run-a-command-when-clicking-a-notification)
 - `linux.grouping` - Linux only: each new popup replaces the last one instead of stacking up (default: false). See [Notification grouping](#linux-notification-grouping)

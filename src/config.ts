@@ -171,8 +171,8 @@ const DEFAULT_CONFIG: NotifierConfig = {
   deferredCompleteTimeout: 900_000,
   toastButton: {
     show: true,
-    enabledText: "Disable Toast Notify\n/toast off",
-    disabledText: "Enable Toast Notify\n/toast on",
+    enabledText: "Notifier: ON\nClick to toggle · /toast off",
+    disabledText: "Notifier: OFF\nClick to toggle · /toast on",
   },
   command: {
     enabled: false,

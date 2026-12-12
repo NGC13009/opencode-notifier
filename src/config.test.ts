@@ -61,8 +61,8 @@ describe("Config", () => {
     const { loadConfig } = await import("./config")
     expect(loadConfig().toastButton).toEqual({
       show: true,
-      enabledText: "Disable Toast Notify\n/toast off",
-      disabledText: "Enable Toast Notify\n/toast on",
+      enabledText: "Notifier: ON\nClick to toggle · /toast off",
+      disabledText: "Notifier: OFF\nClick to toggle · /toast on",
     })
 
     writeFileSync(testConfigPath, JSON.stringify({

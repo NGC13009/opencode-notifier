@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { createNotifier } from "./notifier"
+import { loadState } from "./state"
 
 const directory = mkdtempSync(join(tmpdir(), "notifier-toast-test-"))
 const configPath = join(directory, "config.json")
@@ -48,8 +49,11 @@ test("the master switch silences every channel", async () => {
   writeFileSync(statePath, JSON.stringify({ turn: 0, toastEnabled: false }))
   await notifier.notify("complete")
   expect(writes.filter(value => value.includes("TOAST_GATE_DONE"))).toHaveLength(0)
+  // A silenced event never reaches handleEvent, so no channel runs and the turn counter stays put.
+  expect(loadState().turn).toBe(0)
 
   writeFileSync(statePath, JSON.stringify({ turn: 0, toastEnabled: true }))
   await notifier.notify("complete")
   expect(writes.filter(value => value.includes("TOAST_GATE_DONE"))).toHaveLength(1)
+  expect(loadState().turn).toBeGreaterThan(0)
 })

@@ -61,6 +61,7 @@ const setup: Plugin.Definition["setup"] = async (ctx) => {
   return () => {
     disposed = true
     disposeToastSlots?.()
+    toast?.dispose()
     clients.dispose()
     disposeLinuxNotifications()
     stop()

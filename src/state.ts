@@ -1,4 +1,5 @@
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from "fs"
+import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "fs"
+import { dirname } from "path"
 import { getStatePath } from "./config"
 
 // Runtime state shared by every host and process through a small JSON file next to the config.
@@ -32,6 +33,7 @@ export function saveState(patch: Partial<NotifierState>): boolean {
   const serialized = JSON.stringify(next)
   const temp = `${path}.${process.pid}.tmp`
   try {
+    mkdirSync(dirname(path), { recursive: true })
     writeFileSync(temp, serialized)
     renameSync(temp, path)
     return true

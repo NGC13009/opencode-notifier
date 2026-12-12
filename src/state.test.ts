@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
 import { isToastEnabled, loadState, saveState } from "./state"
@@ -38,8 +38,18 @@ test("saving one field keeps the other", () => {
   expect(JSON.parse(readFileSync(statePath(), "utf-8"))).toEqual({ turn: 7, toastEnabled: false })
 })
 
+test("a missing state directory is created", () => {
+  const nested = join(directory, "nested", "config.json")
+  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = nested
+  expect(saveState({ toastEnabled: false })).toBe(true)
+  expect(existsSync(join(directory, "nested", "opencode-notifier-state.json"))).toBe(true)
+  expect(loadState()).toEqual({ turn: 0, toastEnabled: false })
+})
+
 test("an unwritable state path reports failure", () => {
-  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = join(directory, "missing", "config.json")
+  const blocker = join(directory, "not-a-directory")
+  writeFileSync(blocker, "x")
+  process.env.OPENCODE_NOTIFIER_CONFIG_PATH = join(blocker, "config.json")
   expect(saveState({ toastEnabled: false })).toBe(false)
 })
 

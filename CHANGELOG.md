@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The TUI button now names its state, `Notifier: ON` or `Notifier: OFF`, and its second line reads `Click to toggle · /toast off|on`. The command palette calls it `Notifier On/Off`, and the footer reads `🔔 notifier` / `🔕 notifier`.
+
+### Fixed
+
+- `/toast` and the button create the config directory when it is missing instead of failing to save.
+- The button and footer follow external edits of `opencode-notifier-state.json` (another TUI window or a manual edit) within two seconds.
+- The button no longer throws into the TUI when the host theme lacks a color token; it falls back to a plain label.
+
 ## [1.4.3] - 2026-12-12
 
 ### Fixed

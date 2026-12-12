@@ -17,37 +17,48 @@ export function registerToastSlots(ctx: Plugin.Context, controller: ToastControl
   const disposeButton = ctx.ui.slot({
     append: "sidebar.content",
     render: () => {
-      const lines = buttonLines(store.enabled ? config.toastButton.enabledText : config.toastButton.disabledText)
-      const [title = "", ...rest] = lines
-      const strong = store.enabled ? ctx.theme.text.feedback.success.base : ctx.theme.text.muted
-      return (
-        <box
-          marginTop={1}
-          paddingLeft={1}
-          paddingRight={1}
-          borderStyle="rounded"
-          borderColor={store.enabled ? ctx.theme.border.base : ctx.theme.text.muted}
-          backgroundColor={ctx.theme.background.raised.base}
-          onMouseDown={event => {
-            event.preventDefault()
-            controller.setEnabled(!store.enabled)
-          }}
-        >
-          <box flexDirection="column">
-            <text fg={strong}>{`${store.enabled ? "●" : "○"} ${title}`}</text>
-            {rest.map(line => <text fg={ctx.theme.text.muted}>{line}</text>)}
+      try {
+        const lines = buttonLines(store.enabled ? config.toastButton.enabledText : config.toastButton.disabledText)
+        const [title = "", ...rest] = lines
+        const strong = store.enabled ? ctx.theme.text.feedback.success.base : ctx.theme.text.muted
+        return (
+          <box
+            marginTop={1}
+            paddingLeft={1}
+            paddingRight={1}
+            borderStyle="rounded"
+            borderColor={store.enabled ? ctx.theme.border.base : ctx.theme.text.muted}
+            backgroundColor={ctx.theme.background.raised.base}
+            onMouseDown={event => {
+              event.preventDefault()
+              try { controller.setEnabled(!store.enabled) } catch {}
+            }}
+          >
+            <box flexDirection="column">
+              <text fg={strong}>{`${store.enabled ? "●" : "○"} ${title}`}</text>
+              {rest.map(line => <text fg={ctx.theme.text.muted}>{line}</text>)}
+            </box>
           </box>
-        </box>
-      )
+        )
+      } catch {
+        // A host with missing theme tokens must lose the button, not the whole TUI.
+        return <text>{store.enabled ? "Notifier: ON" : "Notifier: OFF"}</text>
+      }
     },
   })
   const disposeFooter = ctx.ui.slot({
     append: "home.footer.status",
-    render: () => (
-      <text fg={store.enabled ? ctx.theme.text.feedback.success.base : ctx.theme.text.muted}>
-        {store.enabled ? "🔔 toast" : "🔕 toast"}
-      </text>
-    ),
+    render: () => {
+      try {
+        return (
+          <text fg={store.enabled ? ctx.theme.text.feedback.success.base : ctx.theme.text.muted}>
+            {store.enabled ? "🔔 notifier" : "🔕 notifier"}
+          </text>
+        )
+      } catch {
+        return <text>{store.enabled ? "🔔" : "🔕"}</text>
+      }
+    },
   })
   return () => {
     disposeButton()
