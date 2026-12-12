@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-12
+
+### Fixed
+
+- Remove an accidental self-dependency on a local `.temp` tarball that made `1.4.1` fail to install on OpenCode 2 with `ENOENT`. `1.4.2` installs from the registry normally.
+
 ## [1.4.1] - 2026-12-12
 
 ### Fixed
