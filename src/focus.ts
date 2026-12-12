@@ -2,6 +2,8 @@ import { execFile, execFileSync, execSync } from "child_process"
 import { accessSync, constants, readFileSync, statSync } from "fs"
 import { delimiter, join } from "path"
 import { getWindowsFocus } from "./focus-windows"
+import isWsl from "is-wsl"
+import { captureWslTerminalWindow, getWslFocus } from "./focus-wsl"
 
 const LINUX_TERMINAL_APPS = new Set<string>([
   "ghostty",
@@ -595,6 +597,15 @@ function isTmuxPaneActive(): boolean {
   return isTmuxPaneFocused(tmuxPane, result)
 }
 
+// A tmux server keeps the environment it started with, so a session started locally and attached
+// over SSH has no SSH variables in this process. tmux records the last attaching client's instead.
+function isSshSession(): boolean {
+  if (process.env.SSH_CONNECTION || process.env.SSH_TTY) return true
+  if (!process.env.TMUX) return false
+  const variable = execFileWithTimeout("tmux", ["show-environment", "-t", process.env.TMUX_PANE ?? "", "SSH_CONNECTION"])
+  return variable?.startsWith("SSH_CONNECTION=") ?? false
+}
+
 function isWezTermPaneActive(): boolean {
   const weztermPane = process.env.WEZTERM_PANE ?? null
   if (!weztermPane) return true
@@ -605,7 +616,7 @@ function isWezTermPaneActive(): boolean {
   return focusedPaneId === weztermPane
 }
 
-export function isTerminalFocused(): boolean {
+export function isTerminalFocused(): boolean | Promise<boolean> {
   try {
     const zellijPaneActive = process.env.ZELLIJ_SESSION_NAME || process.env.ZELLIJ_PANE_ID ? isZellijPaneActive() : null
     if (zellijPaneActive === false) return false
@@ -625,12 +636,22 @@ export function isTerminalFocused(): boolean {
 
     if (process.platform === "win32") return isWindowsHostFocused()
 
+    if (process.platform === "linux" && isWsl && process.env.WT_SESSION) {
+      // A Windows window is not evidence of a remote SSH client's focus.
+      if (isSshSession()) return false
+      if (!isWezTermPaneActive() || (process.env.TMUX && !isTmuxPaneActive())) return false
+      return getWslFocus().then(({ focused, reason }) => {
+        debugFocusState(`WSL focus: ${reason} focused=${focused}`)
+        return focused
+      }).catch(() => false)
+    }
+
     // An unresolved KDE host must not let a focused tmux or Zellij pane stand in for desktop focus.
     if (!cachedWindowId && isKDEJumpBackSupported()) {
       debugFocusState("linux focus: KDE originating window is unknown, notifying")
       return false
     }
-    const ssh = !!(process.env.SSH_CONNECTION || process.env.SSH_TTY)
+    const ssh = !cachedWindowId && isSshSession()
     const tmuxPaneActive = process.env.TMUX ? isTmuxPaneActive() : null
     const currentWindowId = getActiveWindowId()
     const focused = isLinuxTerminalFocused({
@@ -949,6 +970,11 @@ function focusLinuxWindowNiri(windowId: string): void {
 let startupWindowCapture: Promise<void> | undefined
 
 export async function captureStartupWindowId(): Promise<void> {
+  if (process.platform === "linux" && isWsl && process.env.WT_SESSION) {
+    // PowerShell can take seconds, so capture in the background; focus fails open until it finishes.
+    if (!isSshSession()) void captureWslTerminalWindow()
+    return
+  }
   if (process.platform !== "linux" || !process.env.KDE_SESSION_VERSION) return
   startupWindowCapture ??= (async () => {
     cachedKDEJumpBackSupport = await execFileAsync("kdotool", ["--help"], 1000) !== null

@@ -2,6 +2,89 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+## [1.3.4] - 2026-12-09
+
+### Fixed
+
+- Plan-ready alerts (`plan_exit`) now play the `complete` sound by default, on both OpenCode 1 and 2. Since 1.3.3, finished Plan runs on OpenCode 2 showed a popup with no sound (#164; issue #163).
+
+### Upgrade notes
+
+- On OpenCode 1, plan-ready alerts were silent by default and now play the same sound, so both versions behave alike. Set `events.plan_exit.sound: false` to turn the sound off, or `sounds.plan_exit` to use a different file. If you already set `sounds.plan_exit`, nothing changes.
+
+### Contributors
+
+- Thanks to @lingfish for reporting the silent plan alerts in #163.
+
+## [1.3.3] - 2026-12-05
+
+### Fixed
+
+- On OpenCode 2, a session using the Plan agent finishing now raises `plan_exit` ("Plan ready for review") instead of the generic `complete` event (#162; issue #161).
+- `minDuration` now also skips `plan_exit` alerts for short runs, on both OpenCode 1 and 2 (#162).
+
+### Upgrade notes
+
+- On OpenCode 2, a finished Plan run now shows the `plan_exit` popup with no sound by default, and custom commands receive `plan_exit` instead of `complete`. Set `sounds.plan_exit` to a sound file (on Windows a `.wav`) to hear one, or `events.plan_exit: false` to turn plan alerts off. Build runs are unchanged.
+
+### Contributors
+
+- Thanks to @NGC13009 for reporting and fixing plan alerts on OpenCode 2 in #162.
+
+## [1.3.2] - 2026-12-04
+
+### Fixed
+
+- On OpenCode 2, a terminal no longer claims an event whose only channel is a sound with no file to play, so it no longer takes that event from a terminal in the same project that would alert (#159).
+- With `OPENCODE_NOTIFIER_DEBUG=1`, an invalid config file now logs why it was ignored instead of silently falling back to defaults (#159).
+
+### Documentation
+
+- The README now lists every option with its default, including `deferCompleteUntilChildrenIdle`, `deferredCompleteTimeout`, `focusOnClick`, and `onClickCommand`, and gives "Completion with child sessions" its own section (#158; issue #157).
+- The README has a table of every event with when it fires, what is on by default, and which events have a built-in sound, plus the rules that limit repeat alerts (#158; issue #157).
+- The README notes that an invalid config file is ignored in full, documents `OPENCODE_NOTIFIER_CONFIG_PATH`, and corrects `command.minDuration`, which applies to every event except `session_started`, `user_message`, and `client_connected`, not just completions (#158; issue #157).
+- Dense README sections (OpenCode 2 delivery, focus detection, Linux buttons, troubleshooting) are rewritten in plainer words (#158; issue #157).
+
+### Upgrade notes
+
+- The `interrupted` event setting is gone, and configs that mention it behave exactly as before because it never fired (pressing ESC fires `user_cancelled`) (#159).
+
+## [1.3.1] - 2026-12-03
+
+### Fixed
+
+- A tmux session started locally and attached over SSH no longer counts as focused, so `suppressWhenFocused` stops muting alerts meant for the remote user (issue #150).
+- On OpenCode 2, a terminal whose only enabled channel is a sound at volume 0 no longer takes the event from another terminal that would alert (issue #150).
+
+### Upgrade notes
+
+- Nothing changes unless you use tmux over SSH or an OpenCode 2 terminal with a sound at volume 0 as its only channel. `1.3.1` and `1.3.1-beta.0` contain the same implementation and differ only in the package version.
+
+## [1.3.1-beta.0] - 2026-12-03
+
+Same implementation as v1.3.1, with the prerelease package version for npm's `beta` dist-tag.
+
+## [1.3.0] - 2026-12-03
+
+### Fixed
+
+- On WSL in Windows Terminal, `suppressWhenFocused` now checks whether the Windows Terminal window OpenCode started in is in front, instead of Linux desktop focus (#156; issue #155).
+
+### Upgrade notes
+
+- Only WSL sessions in Windows Terminal change: alerts now stay silent while that terminal window is focused, as `suppressWhenFocused` (on by default) already does on other platforms. Detection is per window, not per tab.
+- `1.3.0` and `1.3.0-beta.0` contain the same implementation and differ only in the package version. The reporter tested the original fix on WSL; the final build is untested on WSL.
+
+### Contributors
+
+- Thanks to @Nicholas-hosein-pw for reporting and fixing WSL focus suppression in #156.
+
+## [1.3.0-beta.0] - 2026-12-01
+
+Same implementation as v1.3.0, with the prerelease package version for npm's `beta` dist-tag.
+
 ## [1.2.2] - 2026-12-05
 
 ### Fixed

@@ -125,6 +125,22 @@ describe("Config", () => {
     expect(config.notification).toBe(true) // default
   })
 
+  test("loadConfig logs why it ignored an invalid file when debugging", async () => {
+    writeFileSync(testConfigPath, "{ \"sound\": false, }")
+    const { loadConfig } = await import("./config")
+    const original = console.error
+    const lines: string[] = []
+    console.error = (...args: unknown[]) => { lines.push(args.join(" ")) }
+    process.env.OPENCODE_NOTIFIER_DEBUG = "1"
+    try {
+      expect(loadConfig().sound).toBe(true)
+    } finally {
+      delete process.env.OPENCODE_NOTIFIER_DEBUG
+      console.error = original
+    }
+    expect(lines.some(line => line.includes("config: ignoring") && line.includes(testConfigPath) && line.endsWith("invalid JSON"))).toBe(true)
+  })
+
   test("loadConfig parses event-specific config", async () => {
     const testConfig = {
       sound: true,
@@ -209,6 +225,16 @@ describe("Config", () => {
     expect(getMessage(config, "plan_exit")).toBe("Plan is ready")
     expect(getSoundPath(config, "plan_exit")).toBe("/tmp/plan.wav")
     expect(getSoundVolume(config, "plan_exit")).toBe(0.35)
+  })
+
+  test("plan_exit uses a custom complete sound until it has its own", async () => {
+    const { loadConfig, getSoundPath } = await import("./config")
+
+    writeFileSync(testConfigPath, JSON.stringify({ sounds: { complete: "/tmp/done.wav", plan_exit: null } }))
+    expect(getSoundPath(loadConfig(), "plan_exit")).toBe("/tmp/done.wav")
+
+    writeFileSync(testConfigPath, JSON.stringify({ sounds: { complete: "/tmp/done.wav", plan_exit: "/tmp/plan.wav" } }))
+    expect(getSoundPath(loadConfig(), "plan_exit")).toBe("/tmp/plan.wav")
   })
 
   test("loadConfig defaults new high-frequency events to sound only", async () => {

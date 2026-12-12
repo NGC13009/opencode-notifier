@@ -4,6 +4,29 @@ An OpenCode plugin that plays sounds, shows desktop notifications, rings the ter
 
 What it must do is in [SPEC.md](SPEC.md). Read it before changing behavior.
 
+## Branches
+
+Two branches are kept, each with a different job. Do not blur them.
+
+- **`dev`** is the fork's release line. It carries the fork's identity: package name `@ngc13009/opencode-notifier`, fork `repository`/`homepage`/`bugs` links, `contributors`, `publishConfig`, the README fork note and install/update commands, and the fork's own CHANGELOG entries. It is published to npm under the fork scope.
+- **`ngc13009`** tracks upstream (`mohak34/opencode-notifier`) and is the base for feature branches that go upstream as pull requests. Keep upstream identity here: package name `@mohak34/opencode-notifier`, upstream links, no fork-only README text.
+
+A feature reaches fork users through `ngc13009` first, then a merge into `dev`. Never edit `ngc13009` for fork branding, and never open upstream pull requests from `dev`.
+
+### Syncing `ngc13009` into `dev`
+
+1. `git switch dev`, then merge with a real merge commit: `git merge --no-ff ngc13009`. This keeps upstream history so later syncs stay small.
+2. Resolve conflicts by taking upstream behavior and keeping the fork's identity:
+   - `package.json`: fork `name`, fork `repository`/`homepage`/`bugs`, `contributors`, `publishConfig`; take everything else from `ngc13009`.
+   - `bun.lock`: fork `name`.
+   - `README.md`: take the upstream text, then restore the fork note under the title and replace `@mohak34/opencode-notifier` with `@ngc13009/opencode-notifier` in install, update, cache-clear and version-check commands. Leave `opencode-notifier@mohak34.github.io` (the GNOME extension UUID) alone.
+   - `AGENTS.md`, `.gitignore`: keep the fork's own lines.
+   - `CHANGELOG.md`: keep the fork's release entries, add the upstream entries, and describe the sync in a new dated fork entry.
+   - `src/`, `SPEC.md`, `CONTRIBUTING.md`: take `ngc13009`.
+3. Delete duplicated tests or paragraphs the merge leaves behind, then run `bun install`, `bun test`, `bun run typecheck`, `bun run build`.
+4. Commit the merge. Bump the fork version in a separate `chore: prepare X.Y.Z release` commit only when a release is wanted.
+5. Leave `ngc13009` untouched; it still points at the upstream state.
+
 ## What we never compromise on
 
 ### 1. Never break the host
@@ -71,6 +94,8 @@ Before calling a change done, walk this list and say in the PR which entries app
 - Fixing a contributor's PR: commit on top of their branch so their commits and authorship stay. Never squash their work into yours. Credit them in the CHANGELOG Contributors section.
 
 ## Releases
+
+The flow below belongs to upstream. The fork (`dev`) is released manually under `@ngc13009/opencode-notifier`; see [Branches](#branches).
 
 Publishing is a tag push. CI (`.github/workflows/release-beta.yml`, which handles both tracks) runs typecheck, tests and build, then publishes to npm with OIDC; there is no token.
 

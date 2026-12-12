@@ -38,12 +38,13 @@ async function exercise(events: OpenCodeEvent[], options: {
   sessionLocation?: { directory: string; workspaceID?: string }
   onGet?: () => void
   silent?: boolean
+  muted?: boolean
 } = {}) {
   writeFileSync(configPath, JSON.stringify({
     suppressWhenFocused: false, sound: false, bell: false, notificationSystem: "ghostty",
-    minDuration: options.minDuration ?? 0,
+    minDuration: options.minDuration ?? 0, volumes: { complete: options.muted ? 0 : 1 },
     command: { enabled: options.command ?? false, path: process.execPath, args: [commandScript, commandLog, "{event}"], minDuration: options.commandMinDuration ?? 0 },
-    events: { session_started: false, client_connected: false, user_message: { notification: true }, complete: options.silent ? false : { notification: true }, subagent_complete: options.agentName ? { notification: true } : false },
+    events: { session_started: false, client_connected: false, user_message: { notification: true }, complete: options.silent ? false : options.muted ? { sound: true, notification: false } : { notification: true }, subagent_complete: options.agentName ? { notification: true } : false },
     messages: { user_message: "PROBE_USER {turn}", complete: "PROBE_DONE {turn}", plan_exit: "PROBE_PLAN {turn}", error: "PROBE_ERROR {turn}", question: "PROBE_QUESTION {turn}", subagent_complete: "PROBE_AGENT {agentName} {turn}" },
   }))
   const oldConfig = process.env.OPENCODE_NOTIFIER_CONFIG_PATH
@@ -93,6 +94,7 @@ test("synthetic, compaction and move inbox items are not user messages", async (
 
 test("one-second session is suppressed by minDuration=60", async () => {
   expect((await exercise([event("session.execution.succeeded", { sessionID: "duration" })], { minDuration: 60 })).length).toBe(0)
+  expect((await exercise([event("session.execution.succeeded", { sessionID: "plan-duration" })], { minDuration: 60, agent: "plan" })).length).toBe(0)
 })
 
 test("deleted and unknown children never become top-level completion", async () => {
@@ -133,6 +135,12 @@ test("terminals on one machine alert once for an event they both receive", async
 test("a terminal with nothing to deliver leaves the event to another terminal", async () => {
   const finished = event("session.execution.succeeded", { sessionID: "silent-first" })
   expect((await exercise([finished], { silent: true })).length).toBe(0)
+  expect((await exercise([finished])).length).toBe(1)
+})
+
+test("a terminal whose only channel is sound at volume 0 leaves the event to another terminal", async () => {
+  const finished = event("session.execution.succeeded", { sessionID: "muted-first" })
+  expect((await exercise([finished], { muted: true })).length).toBe(0)
   expect((await exercise([finished])).length).toBe(1)
 })
 
@@ -216,14 +224,12 @@ test("server owns commands; terminal owns popups; both honor duration", async ()
   expect(readFileSync(commandLog, "utf8")).toBe("complete\n")
 })
 
-
 test("a Plan agent completion runs the plan_exit command on the server", async () => {
   writeFileSync(commandLog, "")
   await exercise([event("session.execution.succeeded", { sessionID: "plan-command" })], { agent: "plan", command: true, delivery: "command" })
   await waitForCommands(1)
   expect(readFileSync(commandLog, "utf8")).toBe("plan_exit\n")
 })
-
 
 test("v2 subagent names come from session.agent, not the title", async () => {
   const output = await exercise([event("session.execution.succeeded", { sessionID: "agent" })], { child: true, agentName: "explore" })

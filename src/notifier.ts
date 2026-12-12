@@ -198,14 +198,16 @@ export function createNotifier(access: SessionAccess, directory: string, deliver
     if (info.isChild === null) return
     if (info.isChild) children.add(sessionID)
     const current = config()
+    const event = completionEvent(info)
     if (!info.isChild && current.deferCompleteUntilChildrenIdle && hasRunningChildren(sessionID)) {
+      if (!deliversAny(current, event)) return
       // Expiry drops the pending alert; it must not claim completion while work is still active.
       const timer = setTimeout(() => drop(sessionID), current.deferredCompleteTimeout)
       timer.unref()
-      pending.set(sessionID, { event: completionEvent(info), title: info.title, key, timer })
+      pending.set(sessionID, { event, title: info.title, key, timer })
       return
     }
-    await notify(completionEvent(info), sessionID, { title: info.title, now, key })
+    await notify(event, sessionID, { title: info.title, now, key })
   }
 
   // Bound tombstones and run state without discarding a live lookup or pending idle.

@@ -234,6 +234,7 @@ test("a deferred plan completion keeps the plan event after children settle", as
   jest.useFakeTimers()
   writeFileSync(configPath, JSON.stringify({
     ...config,
+    events: { ...config.events, complete: false, plan_exit: { notification: true } },
     messages: { complete: "PARENT_DONE {sessionTitle} {turn}", plan_exit: "PLAN_DONE {sessionTitle} {turn}" },
   }))
   notifier.dispose()
