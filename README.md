@@ -330,7 +330,7 @@ Words in braces are placeholders, filled in when the alert fires:
 - `{agentName}` - The subagent's name, e.g. `explore`. Empty for normal sessions
 - `{projectName}` - The project folder name
 - `{timestamp}` - The current time as `HH:MM:SS`, e.g. "14:30:05"
-- `{turn}` - A running count of alerts. It survives restarts, stored in `opencode-notifier-state.json` next to your config file. On OpenCode 2 the terminal and the server each keep their own count
+- `{turn}` - A running count of alerts. It survives restarts, stored in `opencode-notifier-state.json` next to your config file. On OpenCode 2 the terminal and the server each keep their own count. The file is only rewritten while some message, title or command uses `{turn}`; otherwise the count stays in memory
 
 If a placeholder comes out empty, a dangling `:`, `-`, or `|` at the end of the message is removed, so `"Session has finished: {sessionTitle}"` becomes `Session has finished`.
 

@@ -8,6 +8,7 @@ import {
   getSoundVolume,
   getIconPath,
   interpolateMessage,
+  usesTurnPlaceholder,
   CHANNELS,
 } from "./config"
 import type { Channel, EventType, MessageContext, NotifierConfig } from "./config"
@@ -20,12 +21,13 @@ import { isTerminalFocused, focusTerminal, isTerminalJumpBackSupported, debugFoc
 
 let globalTurnCount: number | null = null
 
-function incrementTurnCount(): number {
+function incrementTurnCount(config: NotifierConfig): number {
   if (globalTurnCount === null) {
     globalTurnCount = loadState().turn
   }
   globalTurnCount++
-  saveState({ turn: globalTurnCount })
+  // A write per alert only buys continuity for `{turn}`; without it the counter stays in memory.
+  if (usesTurnPlaceholder(config)) saveState({ turn: globalTurnCount })
   return globalTurnCount
 }
 
@@ -110,7 +112,7 @@ export async function handleEvent(
   const promises: Promise<void>[] = []
 
   const timestamp = formatTimestamp()
-  const turn = incrementTurnCount()
+  const turn = incrementTurnCount(config)
 
   const rawMessage = getMessage(config, eventType)
   const context: MessageContext = {

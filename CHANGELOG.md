@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- The notifier no longer rewrites `opencode-notifier-state.json` on every alert. Without `{turn}` in a message, title or command, the alert counter stays in memory.
+
 ## [1.4.5] - 2026-12-12
 
 ### Changed

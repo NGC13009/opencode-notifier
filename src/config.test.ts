@@ -448,6 +448,16 @@ describe("Config", () => {
     expect(result).toBe("Event at")
   })
 
+  test("usesTurnPlaceholder finds {turn} in messages, titles and commands", async () => {
+    const { loadConfig, usesTurnPlaceholder } = await import("./config")
+
+    expect(usesTurnPlaceholder(loadConfig())).toBe(false)
+    expect(usesTurnPlaceholder({ ...loadConfig(), messages: { ...loadConfig().messages, complete: "Done {turn}" } })).toBe(true)
+    expect(usesTurnPlaceholder({ ...loadConfig(), notificationTitle: "#{turn}" })).toBe(true)
+    expect(usesTurnPlaceholder({ ...loadConfig(), command: { ...loadConfig().command, enabled: true, path: "/bin/notify", args: ["{turn}"] } })).toBe(true)
+    expect(usesTurnPlaceholder({ ...loadConfig(), onClickCommand: { enabled: true, path: "/bin/notify", args: ["{turn}"] } })).toBe(true)
+  })
+
   test("getStatePath returns path next to config file", async () => {
     const { getStatePath } = await import("./config")
     const statePath = getStatePath()

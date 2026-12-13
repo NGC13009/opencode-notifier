@@ -460,6 +460,19 @@ export function getMessage(config: NotifierConfig, event: EventType): string {
   return config.messages[event]
 }
 
+// `{turn}` is the only consumer of the alert counter, so a config that never shows it does not
+// need the state file rewritten on every alert.
+export function usesTurnPlaceholder(config: NotifierConfig): boolean {
+  return [
+    config.notificationTitle ?? "",
+    ...Object.values(config.messages),
+    config.command.path,
+    ...(config.command.args ?? []),
+    config.onClickCommand.path,
+    ...(config.onClickCommand.args ?? []),
+  ].some(text => text.includes("{turn}"))
+}
+
 export function getSoundPath(config: NotifierConfig, event: EventType): string | null {
   return config.sounds[event]
 }

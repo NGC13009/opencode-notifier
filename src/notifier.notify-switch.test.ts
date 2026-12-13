@@ -49,11 +49,32 @@ test("the master switch silences every channel", async () => {
   writeFileSync(statePath, JSON.stringify({ turn: 0, notifyEnabled: false }))
   await notifier.notify("complete")
   expect(writes.filter(value => value.includes("NOTIFY_GATE_DONE"))).toHaveLength(0)
-  // A silenced event never reaches handleEvent, so no channel runs and the turn counter stays put.
+  // A silenced event never reaches handleEvent, so no channel runs.
   expect(loadState().turn).toBe(0)
 
   writeFileSync(statePath, JSON.stringify({ turn: 0, notifyEnabled: true }))
   await notifier.notify("complete")
   expect(writes.filter(value => value.includes("NOTIFY_GATE_DONE"))).toHaveLength(1)
-  expect(loadState().turn).toBeGreaterThan(0)
+})
+
+test("the counter reaches the state file only when a message shows {turn}", async () => {
+  // A distinct message skips the popup debounce shared with the test above.
+  writeFileSync(configPath, JSON.stringify({
+    sound: false, bell: false, suppressWhenFocused: false, notificationSystem: "ghostty",
+    events: { session_started: false, client_connected: false },
+    messages: { complete: "COUNTER_GATE_DONE" },
+  }))
+  writeFileSync(statePath, JSON.stringify({ turn: 5, notifyEnabled: true }))
+  await notifier.notify("complete")
+  expect(writes.filter(value => value.includes("COUNTER_GATE_DONE"))).toHaveLength(1)
+  expect(loadState().turn).toBe(5)
+
+  writeFileSync(configPath, JSON.stringify({
+    sound: false, bell: false, suppressWhenFocused: false, notificationSystem: "ghostty",
+    events: { session_started: false, client_connected: false },
+    messages: { complete: "COUNTER_TURN_DONE {turn}" },
+  }))
+  await notifier.notify("complete")
+  // The in-memory count wins over a stale file value, so a write shows up as a different number.
+  expect(loadState().turn).not.toBe(5)
 })
